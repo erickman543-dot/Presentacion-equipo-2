@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Métodos de Arranque de Motores Eléctricos</title>
+    <!-- Tailwind CSS para el diseño -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- MathJax para fórmulas matemáticas -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        .slide {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+        .slide.active {
+            display: flex;
+            opacity: 1;
+        }
+        .bg-overlay {
+            background: linear-gradient(to right, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.7));
+        }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 h-screen w-screen overflow-hidden font-sans">
+
+    <!-- Contenedor Principal de la Presentación -->
+    <div id="presentation" class="relative w-full h-full">
+
+        <!-- DIAPOSITIVA 1: Portada -->
+        <div class="slide active flex-col justify-center items-center h-full w-full bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1581092334651-ddf26d9a09d0?q=80&w=1920&auto=format&fit=crop');">
+            <div class="absolute inset-0 bg-overlay"></div>
+            <div class="relative z-10 text-center max-w-4xl px-8">
+                <div class="mb-4 inline-block px-4 py-1 rounded-full border border-blue-400 text-blue-400 text-sm font-semibold tracking-widest uppercase">
+                    Módulo 5.2 | Ingeniería Electromecánica
+                </div>
+                <h1 class="text-5xl md:text-6xl font-bold text-white mb-6 leading-tight">
+                    Métodos de Arranque en Motores de Inducción
+                </h1>
+                <div class="flex justify-center space-x-6 text-xl text-gray-300 mb-10 font-light">
+                    <span>5.2.1. Tensión Plena</span>
+                    <span class="text-blue-500">•</span>
+                    <span>5.2.2. Tensión Reducida</span>
+                    <span class="text-blue-500">•</span>
+                    <span>5.2.3. Estado Sólido</span>
+                </div>
+                <div class="flex items-center justify-center space-x-3 text-gray-400">
+                    <i class="fa-solid fa-hard-hat text-2xl"></i>
+                    <p class="text-lg">Equipo 2</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- DIAPOSITIVA 2: El Problema -->
+        <div class="slide flex-col justify-center items-center h-full w-full bg-slate-900">
+            <div class="max-w-6xl w-full px-8 flex flex-col md:flex-row gap-8 items-center">
+                <div class="flex-1">
+                    <h2 class="text-4xl font-bold text-blue-400 mb-6">El Problema del Arranque</h2>
+                    <p class="text-lg text-gray-300 mb-4 leading-relaxed">
+                        En el instante de arranque (deslizamiento \(s = 1\)), un motor de inducción se comporta como un transformador con el secundario en cortocircuito. Esto provoca severos problemas si no se controla:
+                    </p>
+                    <ul class="space-y-4 text-gray-300 text-lg mb-8">
+                        <li class="flex items-start"><i class="fa-solid fa-bolt text-yellow-400 mt-1 mr-3"></i> <strong>Corriente de irrupción (Inrush):</strong> Alcanza de 5 a 8 veces la corriente nominal (\(I_{arranque} \approx 6 \times I_{n}\)).</li>
+                        <li class="flex items-start"><i class="fa-solid fa-cogs text-blue-400 mt-1 mr-3"></i> <strong>Par Electromagnético:</strong> Es proporcional al cuadrado de la tensión (\(T_e \propto V^2\)). Un impacto directo daña componentes mecánicos.</li>
+                    </ul>
+                    <div class="glass-panel p-4 rounded-lg border-l-4 border-blue-500">
+                        <p class="text-sm text-gray-400 italic">
+                            <i class="fa-solid fa-book mr-2"></i> "El análisis del circuito equivalente en el arranque demuestra la ausencia de fuerza contraelectromotriz, justificando los picos de demanda." <br>
+                            <span class="font-bold">— Chapman, S. J. (2012). Máquinas Eléctricas (5ta ed.). McGraw-Hill.</span>
+                        </p>
+                    </div>
+                </div>
+                <div class="flex-1">
+                    <img src="https://images.unsplash.com/photo-1555664424-778a1e5e1b48?q=80&w=800&auto=format&fit=crop" alt="[Imagen de Estator de Motor Eléctrico]" class="rounded-xl shadow-2xl shadow-blue-900/50 border border-slate-700">
+                    <p class="text-center text-sm text-gray-500 mt-3">Estator de un motor de inducción trifásico de jaula de ardilla.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- DIAPOSITIVA 3: Tensión Plena -->
+        <div class="slide flex-col justify-center items-center h-full w-full bg-slate-900">
+            <div class="max-w-6xl w-full px-8">
+                <div class="flex items-center mb-6">
+                    <span class="bg-blue-600 text-white px-3 py-1 rounded-md font-bold text-lg mr-4">5.2.1</span>
+                    <h2 class="text-4xl font-bold text-white">Arranque a Tensión Plena (Directo en Línea)</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <p class="text-lg text-gray-300 mb-6">Consiste en conectar directamente los devanados del estator a la red eléctrica. Se aplica el 100% de la tensión desde \(t=0\).</p>
+                        
+                        <div class="grid grid-cols-2 gap-4 mb-6">
+                            <div class="bg-green-900/30 border border-green-700 p-4 rounded-lg">
+                                <h3 class="text-green-400 font-bold mb-2"><i class="fa-solid fa-check-circle mr-2"></i>Ventajas</h3>
+                                <ul class="text-sm text-gray-300 list-disc list-inside">
+                                    <li>Máximo par de arranque disponible.</li>
+                                    <li>Diseño de control muy simple y económico.</li>
+                                </ul>
+                            </div>
+                            <div class="bg-red-900/30 border border-red-700 p-4 rounded-lg">
+                                <h3 class="text-red-400 font-bold mb-2"><i class="fa-solid fa-times-circle mr-2"></i>Desventajas</h3>
+                                <ul class="text-sm text-gray-300 list-disc list-inside">
+                                    <li>Caídas de tensión en la red de la planta.</li>
+                                    <li>Estrés mecánico brusco (latigazo).</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="glass-panel p-4 rounded-lg border-l-4 border-yellow-500">
+                            <p class="text-sm text-gray-400 italic">
+                                <i class="fa-solid fa-book mr-2"></i> "El arranque directo está limitado por la capacidad del sistema para soportar las caídas de voltaje transitorias sin afectar otras cargas." <br>
+                                <span class="font-bold">— IEEE Std 141-1993 (Red Book). Prácticas recomendadas por la IEEE.</span>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-center justify-center relative">
+                        <img src="https://images.unsplash.com/photo-1504307651254-35680f356f12?q=80&w=800&auto=format&fit=crop" alt="[Imagen de Maquinaria Pesada]" class="rounded-xl shadow-2xl border border-slate-700">
+                        <div class="absolute bottom-4 bg-slate-900/80 px-4 py-2 rounded text-sm text-center">
+                            <strong>Aplicación Típica:</strong> <br> Bombas pequeñas, extractores (< 10 HP).
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DIAPOSITIVA 4: Tensión Reducida -->
+        <div class="slide flex-col justify-center items-center h-full w-full bg-slate-900">
+            <div class="max-w-6xl w-full px-8">
+                <div class="flex items-center mb-6">
+                    <span class="bg-blue-600 text-white px-3 py-1 rounded-md font-bold text-lg mr-4">5.2.2</span>
+                    <h2 class="text-4xl font-bold text-white">Arranque a Tensión Reducida</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <img src="https://images.unsplash.com/photo-1621905252507-b35492cc74b4?q=80&w=800&auto=format&fit=crop" alt="[Imagen de Tablero Electromecánico]" class="rounded-xl shadow-2xl border border-slate-700 mb-4">
+                        <p class="text-center text-sm text-gray-400">Cableado de potencia con múltiples contactores para transición.</p>
+                    </div>
+                    <div>
+                        <p class="text-lg text-gray-300 mb-6">Busca mitigar la corriente de irrupción aplicando un voltaje menor al inicio mediante arreglos electromecánicos, pasando a tensión plena tras un tiempo establecido.</p>
+                        
+                        <div class="space-y-4 mb-6">
+                            <div class="glass-panel p-4 rounded-lg">
+                                <h3 class="text-blue-300 font-bold text-lg"><i class="fa-solid fa-star mr-2"></i>Estrella - Delta (\(Y - \Delta\))</h3>
+                                <p class="text-sm text-gray-300 mt-1">Conecta inicialmente las bobinas en estrella. El voltaje de fase cae a \(V / \sqrt{3}\). La corriente de línea y el par de arranque se reducen exactamente a <strong>1/3</strong> de su valor original.</p>
+                            </div>
+                            <div class="glass-panel p-4 rounded-lg">
+                                <h3 class="text-blue-300 font-bold text-lg"><i class="fa-solid fa-plug mr-2"></i>Autotransformador</h3>
+                                <p class="text-sm text-gray-300 mt-1">Utiliza derivaciones (taps al 50%, 65%, 80%). Permite un ajuste más flexible de la relación corriente/par según la inercia de la carga.</p>
+                            </div>
+                        </div>
+
+                        <div class="glass-panel p-4 rounded-lg border-l-4 border-green-500">
+                            <p class="text-sm text-gray-400 italic">
+                                <i class="fa-solid fa-book mr-2"></i> "El método estrella-triángulo es el más empleado por su economía, aunque sufre de un pico de corriente durante la conmutación." <br>
+                                <span class="font-bold">— Fraile Mora, J. (2008). Máquinas Eléctricas (6ta ed.).</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DIAPOSITIVA 5: Estado Sólido -->
+        <div class="slide flex-col justify-center items-center h-full w-full bg-slate-900">
+            <div class="max-w-6xl w-full px-8">
+                <div class="flex items-center mb-6">
+                    <span class="bg-blue-600 text-white px-3 py-1 rounded-md font-bold text-lg mr-4">5.2.3</span>
+                    <h2 class="text-4xl font-bold text-white">Arranque de Estado Sólido (Soft Starters)</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <p class="text-lg text-gray-300 mb-6">Utiliza electrónica de potencia de vanguardia para entregar una rampa de tensión suave y progresiva al motor, eliminando por completo los escalones mecánicos y eléctricos.</p>
+                        
+                        <ul class="space-y-4 text-gray-300 mb-6">
+                            <li class="flex items-start"><i class="fa-solid fa-microchip text-blue-400 mt-1 mr-3"></i> <strong>Tecnología:</strong> Uso de Tiristores (SCR) conectados en antiparalelo en cada fase.</li>
+                            <li class="flex items-start"><i class="fa-solid fa-wave-square text-green-400 mt-1 mr-3"></i> <strong>Principio:</strong> Control del ángulo de disparo (\(\alpha\)) recorta la onda sinusoidal, variando el valor RMS del voltaje aplicado.</li>
+                            <li class="flex items-start"><i class="fa-solid fa-shield-alt text-purple-400 mt-1 mr-3"></i> <strong>Beneficio:</strong> Aceleración y desaceleración perfectas (ideal para bandas transportadoras y fluidos sin golpe de ariete).</li>
+                        </ul>
+
+                        <div class="glass-panel p-4 rounded-lg border-l-4 border-purple-500 mt-8">
+                            <p class="text-sm text-gray-400 italic">
+                                <i class="fa-solid fa-book mr-2"></i> "Los controladores de voltaje CA con tiristores permiten un ajuste milimétrico del perfil de arranque, optimizando la vida útil de la máquina." <br>
+                                <span class="font-bold">— Rashid, M. H. (2015). Electrónica de Potencia.</span>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-center">
+                         <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=800&auto=format&fit=crop" alt="[Imagen de Tarjeta Electrónica de Potencia]" class="rounded-xl shadow-2xl border border-slate-700 mb-4 h-64 object-cover w-full">
+                         <div class="w-full bg-slate-800 p-4 rounded-lg border border-slate-700">
+                             <h4 class="text-center text-blue-300 font-bold mb-2">Perfil de Tensión vs Tiempo</h4>
+                             <div class="relative h-20 w-full bg-slate-900 border-b-2 border-l-2 border-gray-500">
+                                 <!-- Rampa simple ilustrada con CSS -->
+                                 <div class="absolute bottom-0 left-0 h-0 w-1/2 border-t-2 border-green-500" style="transform-origin: bottom left; transform: rotate(-15deg); width: 60%;"></div>
+                                 <div class="absolute top-2 right-0 h-0 w-1/2 border-t-2 border-green-500"></div>
+                                 <span class="absolute bottom-1 left-2 text-xs text-gray-400">Arranque</span>
+                                 <span class="absolute top-4 right-2 text-xs text-gray-400">Tensión Nominal</span>
+                             </div>
+                         </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DIAPOSITIVA 6: Conclusión -->
+        <div class="slide flex-col justify-center items-center h-full w-full bg-slate-900">
+            <div class="max-w-5xl w-full px-8 text-center">
+                <h2 class="text-4xl font-bold text-white mb-10">Cuadro Comparativo y Veredicto Final</h2>
+                
+                <div class="overflow-x-auto rounded-xl shadow-2xl border border-slate-700 mb-10">
+                    <table class="min-w-full bg-slate-800 text-left">
+                        <thead class="bg-blue-900/50 text-blue-200">
+                            <tr>
+                                <th class="py-4 px-6 font-bold uppercase tracking-wider border-b border-slate-700">Método de Arranque</th>
+                                <th class="py-4 px-6 font-bold uppercase tracking-wider border-b border-slate-700">Corriente Inicial</th>
+                                <th class="py-4 px-6 font-bold uppercase tracking-wider border-b border-slate-700">Par Inicial</th>
+                                <th class="py-4 px-6 font-bold uppercase tracking-wider border-b border-slate-700">Estrés Mecánico</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-700">
+                            <tr class="hover:bg-slate-700/50 transition">
+                                <td class="py-4 px-6 font-semibold text-white">Tensión Plena (DOL)</td>
+                                <td class="py-4 px-6 text-red-400">600% - 800%</td>
+                                <td class="py-4 px-6 text-green-400">100% (Máximo)</td>
+                                <td class="py-4 px-6 text-red-400 font-bold">Muy Alto</td>
+                            </tr>
+                            <tr class="hover:bg-slate-700/50 transition bg-slate-800/50">
+                                <td class="py-4 px-6 font-semibold text-white">Estrella - Delta</td>
+                                <td class="py-4 px-6 text-yellow-400">~200% - 260%</td>
+                                <td class="py-4 px-6 text-yellow-400">33% (1/3)</td>
+                                <td class="py-4 px-6 text-yellow-400">Medio (Salto en transición)</td>
+                            </tr>
+                            <tr class="hover:bg-slate-700/50 transition">
+                                <td class="py-4 px-6 font-semibold text-white">Estado Sólido</td>
+                                <td class="py-4 px-6 text-green-400">Ajustable (150-400%)</td>
+                                <td class="py-4 px-6 text-green-400">Ajustable y Gradual</td>
+                                <td class="py-4 px-6 text-green-400 font-bold">Muy Bajo</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="glass-panel p-6 rounded-xl inline-block text-left">
+                    <h3 class="text-xl font-bold text-blue-400 mb-2"><i class="fa-solid fa-quote-left mr-2"></i>Reflexión de Ingeniería</h3>
+                    <p class="text-gray-300 italic text-lg">"La ingeniería no se trata de usar siempre la tecnología más cara, sino la más adecuada. El estado sólido es el estándar moderno, pero la tensión plena y reducida siguen teniendo su lugar fundamentado en la industria."</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- DIAPOSITIVA 7: Intro Cuestionario -->
+        <div class="slide flex-col justify-center items-center h-full w-full bg-blue-900">
+            <div class="text-center">
+                <i class="fa-solid fa-clipboard-list text-6xl text-blue-400 mb-6"></i>
+                <h1 class="text-5xl font-bold text-white mb-4">Evaluación de Conocimientos</h1>
+                <p class="text-2xl text-blue-200 font-light mb-8">Cuestionario Interactivo de 4 Reactivos</p>
+                <p class="text-gray-300 max-w-2xl mx-auto">A continuación, aplicaremos lo aprendido. Lee cuidadosamente cada reactivo. El expositor revelará la respuesta correcta tras el análisis grupal.</p>
+            </div>
+        </div>
+
+        <!-- DIAPOSITIVA 8: Reactivo 1 -->
+        <div class="slide flex-col justify-center items-center h-full w-full bg-slate-900">
+            <div class="max-w-4xl w-full px-8">
+                <div class="mb-6 flex justify-between items-end border-b border-slate-700 pb-4">
+                    <h2 class="text-3xl font-bold text-blue-400">Reactivo 1 <span class="text-lg font-normal text-gray-400 ml-2">[Teoría]</span></h2>
+                </div>
+                <p class="text-2xl text-white mb-8 leading-snug">De acuerdo con los principios de las máquinas eléctricas, ¿por qué un motor de inducción demanda una corriente tan alta (inrush) durante un arranque a tensión plena?</p>
+                
+                <div class="space-y-4 mb-8">
+                    <div class="p-4 bg-slate-800 rounded-lg border border-slate-600 hover:border-blue-500 transition cursor-pointer">A) Porque la resistencia de los devanados disminuye al estar fríos.</div>
+                    <div class="p-4 bg-slate-800 rounded-lg border border-slate-600 hover:border-blue-500 transition cursor-pointer">B) Porque en el reposo, el motor actúa como un transformador con el secundario en cortocircuito, sin fuerza contraelectromotriz.</div>
+                    <div class="p-4 bg-slate-800 rounded-lg border border-slate-600 hover:border-blue-500 transition cursor-pointer">C) Porque el ventilador del motor exige un par mecánico excesivo a 0 RPM.</div>
+                    <div class="p-4 bg-slate-800 rounded-lg border border-slate-600 hover:border-blue-500 transition cursor-pointer">D) Porque los contactores generan un arco eléctrico que eleva la demanda.</div>
+                </div>
+
+                <div class="flex justify-center">
+                    <button onclick="toggleAnswer(1)" class="bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 rounded-full font-bold transition flex items-center shadow-lg shadow-blue-900/50">
+                        <i class="fa-solid fa-eye mr-2"></i> Revelar Respuesta
+                    </button>
+                </div>
+
+                <div id="ans-1" class="hidden mt-6 p-4 bg-green-900/40 border-l-4 border-green-500 rounded-r-lg">
+                    <p class="text-green-400 font-bold text-xl mb-1">Respuesta Correcta: B</p>
+                    <p class="text-gray-300">Justificación: A deslizamiento \(s=1\), el circuito equivalente muestra el estator acoplado directamente al rotor estático de bajísima impedancia.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- DIAPOSITIVA 9: Reactivo 2 -->
+        <div class="slide flex-col justify-center items-center h-full w-full bg-slate-900">
+            <div class="max-w-4xl w-full px-8">
+                <div class="mb-6 flex justify-between items-end border-b border-slate-700 pb-4">
+                    <h2 class="text-3xl font-bold text-blue-400">Reactivo 2 <span class="text-lg font-normal text-gray-400 ml-2">[Ejercicio Práctico]</span></h2>
+                </div>
+                <p class="text-2xl text-white mb-8 leading-snug">Un motor a tensión plena desarrolla un par de arranque de \(150 \text{ Nm}\) y consume una corriente de irrupción de \(60 \text{ A}\). Si se le instala un arranque <strong>Estrella-Delta</strong>, ¿cuáles serán los valores de par de arranque y corriente de línea inicial?</p>
+                
+                <div class="space-y-4 mb-8">
+                    <div class="p-4 bg-slate-800 rounded-lg border border-slate-600 hover:border-blue-500 transition cursor-pointer">A) Par: \(150 \text{ Nm}\) / Corriente: \(20 \text{ A}\)</div>
+                    <div class="p-4 bg-slate-800 rounded-lg border border-slate-600 hover:border-blue-500 transition cursor-pointer">B) Par: \(86.6 \text{ Nm}\) / Corriente: \(34.6 \text{ A}\)</div>
+                    <div class="p-4 bg-slate-800 rounded-lg border border-slate-600 hover:border-blue-500 transition cursor-pointer">C) Par: \(50 \text{ Nm}\) / Corriente: \(20 \text{ A}\)</div>
+                    <div class="p-4 bg-slate-800 rounded-lg border border-slate-600 hover:border-blue-500 transition cursor-pointer">D) Par: \(50 \text{ Nm}\) / Corriente: \(60 \text{ A}\)</div>
+                </div>
+
+                <div class="flex justify-center">
+                    <button onclick="toggleAnswer(2)" class="bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 rounded-full font-bold transition flex items-center shadow-lg shadow-blue-900/50">
+                        <i class="fa-solid fa-eye mr-2"></i> Revelar Respuesta
+                    </button>
+                </div>
+
+                <div id="ans-2" class="hidden mt-6 p-4 bg-green-900/40 border-l-4 border-green-500 rounded-r-lg">
+                    <p class="text-green-400 font-bold text-xl mb-1">Respuesta Correcta: C</p>
+                    <p class="text-gray-300">Justificación: En conexión estrella, tanto la corriente de línea como el par desarrollado se reducen exactamente a <strong>un tercio (1/3)</strong> de su valor a tensión plena. \(150/3 = 50\), \(60/3 = 20\).</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- DIAPOSITIVA 10: Reactivo 3 -->
+        <div class="slide flex-col justify-center items-center h-full w-full bg-slate-900">
+            <div class="max-w-4xl w-full px-8">
+                <div class="mb-6 flex justify-between items-end border-b border-slate-700 pb-4">
+                    <h2 class="text-3xl font-bold text-blue-400">Reactivo 3 <span class="text-lg font-normal text-gray-400 ml-2">[Teoría Electrónica]</span></h2>
+                </div>
+                <p class="text-2xl text-white mb-8 leading-snug">En un arrancador de estado sólido (Soft Starter), ¿cuál es el componente electrónico de potencia fundamental que permite recortar la forma de onda alterna y generar la rampa de tensión?</p>
+                
+                <div class="grid grid-cols-2 gap-4 mb-8">
+                    <div class="p-6 bg-slate-800 rounded-lg border border-slate-600 hover:border-blue-500 transition cursor-pointer text-center">A) Transistores MOSFET</div>
+                    <div class="p-6 bg-slate-800 rounded-lg border border-slate-600 hover:border-blue-500 transition cursor-pointer text-center">B) Diodos rectificadores en puente</div>
+                    <div class="p-6 bg-slate-800 rounded-lg border border-slate-600 hover:border-blue-500 transition cursor-pointer text-center">C) Capacitores electrolíticos de alta capacidad</div>
+                    <div class="p-6 bg-slate-800 rounded-lg border border-slate-600 hover:border-blue-500 transition cursor-pointer text-center">D) Tiristores (SCR) conectados en antiparalelo</div>
+                </div>
+
+                <div class="flex justify-center">
+                    <button onclick="toggleAnswer(3)" class="bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 rounded-full font-bold transition flex items-center shadow-lg shadow-blue-900/50">
+                        <i class="fa-solid fa-eye mr-2"></i> Revelar Respuesta
+                    </button>
+                </div>
+
+                <div id="ans-3" class="hidden mt-6 p-4 bg-green-900/40 border-l-4 border-green-500 rounded-r-lg">
+                    <p class="text-green-400 font-bold text-xl mb-1">Respuesta Correcta: D</p>
+                    <p class="text-gray-300">Justificación: Los SCR en configuración antiparalelo controlan el ángulo de conducción (\(\alpha\)) para cada semiciclo (positivo y negativo) de la onda de CA, limitando el voltaje RMS efectivo.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- DIAPOSITIVA 11: Reactivo 4 -->
+        <div class="slide flex-col justify-center items-center h-full w-full bg-slate-900">
+            <div class="max-w-4xl w-full px-8">
+                <div class="mb-6 flex justify-between items-end border-b border-slate-700 pb-4">
+                    <h2 class="text-3xl font-bold text-blue-400">Reactivo 4 <span class="text-lg font-normal text-gray-400 ml-2">[Análisis de Aplicación]</span></h2>
+                </div>
+                <p class="text-2xl text-white mb-8 leading-snug">Es usted el ingeniero a cargo de una planta embotelladora. Tiene una banda transportadora de envases de vidrio impulsada por un motor de 15 HP. ¿Qué método de arranque seleccionaría para evitar romper botellas al encender el sistema?</p>
+                
+                <div class="space-y-4 mb-8">
+                    <div class="p-4 bg-slate-800 rounded-lg border border-slate-600 hover:border-blue-500 transition cursor-pointer">A) Tensión plena, porque asegura tener la fuerza para mover el peso inmediatamente.</div>
+                    <div class="p-4 bg-slate-800 rounded-lg border border-slate-600 hover:border-blue-500 transition cursor-pointer">B) Autotransformador al tap del 80%, porque reduce ligeramente la corriente.</div>
+                    <div class="p-4 bg-slate-800 rounded-lg border border-slate-600 hover:border-blue-500 transition cursor-pointer">C) Arranque de estado sólido, porque permite una rampa gradual, eliminando el latigazo.</div>
+                    <div class="p-4 bg-slate-800 rounded-lg border border-slate-600 hover:border-blue-500 transition cursor-pointer">D) Estrella-Delta, porque es más barato y hace exactamente lo mismo que el estado sólido.</div>
+                </div>
+
+                <div class="flex justify-center">
+                    <button onclick="toggleAnswer(4)" class="bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 rounded-full font-bold transition flex items-center shadow-lg shadow-blue-900/50">
+                        <i class="fa-solid fa-eye mr-2"></i> Revelar Respuesta
+                    </button>
+                </div>
+
+                <div id="ans-4" class="hidden mt-6 p-4 bg-green-900/40 border-l-4 border-green-500 rounded-r-lg">
+                    <p class="text-green-400 font-bold text-xl mb-1">Respuesta Correcta: C</p>
+                    <p class="text-gray-300">Justificación: Los métodos electromecánicos (A, B, D) introducen brincos súbitos de par ("latigazos" o golpes mecánicos) al conmutar. Solo el estado sólido garantiza una transición 100% fluida que preserva mercancía delicada.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controles de Navegación -->
+        <div class="fixed bottom-6 left-0 right-0 flex justify-between px-10 items-center z-50">
+            <button onclick="prevSlide()" class="bg-slate-800/80 hover:bg-blue-600 text-white w-12 h-12 rounded-full flex items-center justify-center transition border border-slate-600 backdrop-blur-sm">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <div class="text-gray-400 font-mono tracking-widest bg-slate-800/80 px-4 py-1 rounded-full border border-slate-600 backdrop-blur-sm">
+                <span id="slide-indicator">1</span> / <span id="total-slides"></span>
+            </div>
+            <button onclick="nextSlide()" class="bg-slate-800/80 hover:bg-blue-600 text-white w-12 h-12 rounded-full flex items-center justify-center transition border border-slate-600 backdrop-blur-sm">
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+        </div>
+
+        <!-- Barra de progreso -->
+        <div class="fixed top-0 left-0 h-1 bg-blue-600 z-50 transition-all duration-300" id="progress-bar" style="width: 0%;"></div>
+
+    </div>
+
+    <!-- Scripts de interactividad -->
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        document.getElementById('total-slides').innerText = totalSlides;
+
+        function updateSlides() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active');
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                }
+            });
+            document.getElementById('slide-indicator').innerText = currentSlide + 1;
+            
+            // Actualizar barra de progreso
+            const progress = ((currentSlide) / (totalSlides - 1)) * 100;
+            document.getElementById('progress-bar').style.width = progress + '%';
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateSlides();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlides();
+            }
+        }
+
+        // Función para mostrar respuestas del cuestionario
+        function toggleAnswer(id) {
+            const el = document.getElementById('ans-' + id);
+            if (el.classList.contains('hidden')) {
+                el.classList.remove('hidden');
+            } else {
+                el.classList.add('hidden');
+            }
+        }
+
+        // Navegación con flechas del teclado
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'Space') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                prevSlide();
+            }
+        });
+
+        // Inicializar
+        updateSlides();
+    </script>
+</body>
+</html>
